@@ -99,3 +99,14 @@ test('ID3v2.4 frame unsynchronisation is handled',async()=>{
 });
 
 test('Shuffle, repeat playlist and Play continue through multiple cycles',async()=>{const f=fixture();f.seed();f.el('shuffle').onclick();f.el('repeat').onclick();f.el('play').onclick();for(let i=0;i<9;i++){f.audio.ended=true;f.audio.paused=true;f.audio.onended();assert.equal(f.audio.paused,false);assert.equal(f.el('play').attributes['aria-label'],'Pause')}await f.flush()});
+
+test('background playback uses one native audio element without Web Audio handoff',()=>{
+ assert.match(html,/<audio id="audio"[^>]*><\/audio>/);
+ assert.doesNotMatch(html,/<audio id="background-audio"/);
+ assert.doesNotMatch(script,/AudioContext|createMediaElementSource|visibilitychange|backgroundAudio/);
+ assert.match(script,/await audio\.play\(\)/);
+ assert.match(script,/audio\.volume=Number\(\$\('volume'\)\.value\)/);
+});
+test('volume control updates native audio volume directly',()=>{
+ const f=fixture();f.el('volume').value='0.35';f.el('volume').oninput();assert.equal(f.audio.volume,0.35);
+});
