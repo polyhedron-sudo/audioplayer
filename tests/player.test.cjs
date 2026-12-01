@@ -45,6 +45,10 @@ function rangeFetch(data,ignore=false,cancelled=[]){return async(url,options={})
   return new Response(new ReadableStream({start(c){c.enqueue(bytes);if(!ignore)c.close()},cancel(){cancelled.push(true)}}),{status:ignore?200:206});
 }}
 
+test('mobile layout hides the volume slider without changing desktop controls',()=>{
+ assert.match(html,/@media\(max-width:680px\)\{#volume-group\{display:none!important\}\}/);
+ assert(!script.includes("$('transport').prepend($('volume-group'))"));
+});
 test('filename URLs preserve spaces, apostrophes and # characters',()=>{
  const f=fixture();assert.equal(f.run("songURL(\"The '90s #1.mp3\")"),'https://test.github.io/music/used-songs/The%20%2790s%20%231.mp3'.replace('%27',"'"));
 });
