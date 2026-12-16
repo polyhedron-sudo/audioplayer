@@ -75,7 +75,15 @@ Before upload, validate:
 
 Do not hardcode an assumed universal size limit. Check current platform constraints and the capabilities of the chosen upload method. Explain rejected files and provide actionable alternatives. Do not silently rename, overwrite, or skip a selected file.
 
-## 5. Authenticated GitHub upload
+## 5. Import workflow reference and implementation boundary
+
+Use `music-import-workflow.md` as the detailed design for the folder/file selection, review, validation, secure upload adapter, progress, and retry behaviour. The standalone `music-import-prototype.html` demonstrates selection and review; it is not part of the reference player and has no connected uploader. Its Upload control is intentionally disabled until a real, authorised binary-upload adapter is integrated.
+
+The prototype's reusable validation logic is in `music-import-core.js`, with tests in `tests/music-import.test.cjs`. Run those tests with `node --test tests/music-import.test.cjs`. They test pure validation logic, not real browser pickers or GitHub transfers.
+
+The browser's selected `File` objects must be transferred to the authorised upload mechanism through a supported bridge. Do not assume that a chat attachment, browser file picker, local workspace, and GitHub connector can automatically share file bytes or permissions.
+
+## 6. Authenticated GitHub upload
 
 The customer's local file selection and GitHub authorisation are separate steps. Selecting a folder does not authorise repository writes.
 
@@ -87,7 +95,7 @@ Show progress and a result for every file. If an upload fails, report which file
 
 If the available LLM environment cannot securely authenticate or upload to GitHub, do not pretend it can. Explain the limitation and offer a safe, user-controlled alternative that preserves the customer's ownership and control.
 
-## 6. Website customisation
+## 7. Website customisation
 
 Allow the customer to personalise the site without damaging playback functionality. Appropriate customisations include:
 
@@ -102,7 +110,7 @@ Keep the music-list and player logic separate from purely visual changes where p
 
 The existing branding is example content, not mandatory branding.
 
-## 7. Publishing and repository workflow
+## 8. Publishing and repository workflow
 
 The initial product assumes the customer's website is in their own GitHub repository and that the live site is published from `main`, unless the customer's actual repository configuration indicates otherwise.
 
@@ -120,7 +128,7 @@ When the customer asks to publish:
 
 Do not introduce branch-selection complexity in the normal first-run workflow. Do not modify unrelated repository files or branches.
 
-## 8. Testing requirements
+## 9. Testing requirements
 
 Run the supplied regression suite after changes where the environment permits:
 
@@ -143,7 +151,7 @@ Test the player in real browsers where practical, including desktop and mobile S
 
 Report exactly which tests ran and their results. Never claim a real device test, upload, or deployment that did not occur.
 
-## 9. Completion checklist
+## 10. Completion checklist
 
 Before declaring the task complete, verify that:
 
@@ -157,6 +165,6 @@ Before declaring the task complete, verify that:
 - publication occurs only when requested and confirmed;
 - the customer knows the public URL and how to add more music.
 
-## 10. Keep the implementation lightweight
+## 11. Keep the implementation lightweight
 
 Prefer the simplest solution that meets the customer's goal. Do not add a database, dedicated media server, account system, or complex backend unless a real requirement makes it necessary. Explain any unavoidable service, permission, or hosting limitation before proceeding.
