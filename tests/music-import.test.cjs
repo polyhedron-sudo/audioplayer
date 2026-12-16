@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),core=require('../music-import-core.js');
+const test=require('node:test'),assert=require('node:assert/strict'),core=require('../reverse-engineered-instructions/music-import-core.js');
 const file=(name,size,type,webkitRelativePath)=>({name,size:size===undefined?100:size,type:type||'audio/mpeg',webkitRelativePath:webkitRelativePath||''});
 test('recognises all player extensions case-insensitively',()=>{for(const e of core.EXT)assert.equal(core.inspect([file('x.'+e.toUpperCase())])[0].supported,true)});
 test('marks unsupported files and excludes them by default',()=>{const r=core.inspect([file('cover.jpg')])[0];assert.equal(r.supported,false);assert.equal(r.selected,false)});
