@@ -1,0 +1,11 @@
+const test=require('node:test'),assert=require('node:assert/strict'),core=require('../music-import-core.js');
+const file=(name,size,type,webkitRelativePath)=>({name,size:size===undefined?100:size,type:type||'audio/mpeg',webkitRelativePath:webkitRelativePath||''});
+test('recognises all player extensions case-insensitively',()=>{for(const e of core.EXT)assert.equal(core.inspect([file('x.'+e.toUpperCase())])[0].supported,true)});
+test('marks unsupported files and excludes them by default',()=>{const r=core.inspect([file('cover.jpg')])[0];assert.equal(r.supported,false);assert.equal(r.selected,false)});
+test('detects duplicate basenames across folders',()=>{const r=core.inspect([file('song.mp3',10,'audio/mpeg','A/song.mp3'),file('song.mp3',20,'audio/mpeg','B/song.mp3')]);assert.ok(r.every(x=>x.duplicate&&!x.selected))});
+test('detects destination collisions case-insensitively',()=>{const r=core.inspect([file('Track.MP3')],['track.mp3'])[0];assert.equal(r.exists,true);assert.equal(r.selected,false)});
+test('totals only selected eligible tracks',()=>{const r=core.inspect([file('a.mp3',1024),file('b.ogg',2048)]);r[1].selected=false;const v=core.validate(r);assert.equal(v.valid,true);assert.equal(v.selectedCount,1);assert.equal(v.totalBytes,1024)});
+test('applies provider-supplied per-file and aggregate limits',()=>{const r=core.inspect([file('a.mp3',300),file('b.mp3',300)]);const v=core.validate(r,{maxFileBytes:500,maxTotalBytes:500});assert.equal(v.valid,false);assert.match(v.errors.join(' '),/aggregate upload limit/)});
+test('does not invent limits when adapter has not supplied them',()=>{const v=core.validate(core.inspect([file('a.mp3',500000000)]));assert.equal(v.valid,true);assert.match(v.warnings.join(' '),/not been confirmed/)});
+test('requires at least one selected track',()=>{const r=core.inspect([file('a.mp3')]);r[0].selected=false;assert.equal(core.validate(r).valid,false)});
+test('reports MIME inconsistency as a warning',()=>{const r=core.inspect([file('x.mp3',100,'text/plain')])[0];assert.equal(r.supported,true);assert.equal(r.mimeWarning,true)});
