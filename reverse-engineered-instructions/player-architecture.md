@@ -35,7 +35,7 @@ A public GitHub Pages site is not private storage. Visitors who can access the s
 
 The JavaScript `CONFIG` object supports owner, repository, branch, and optional explicit track configuration. Defaults can be derived from the GitHub Pages hostname and path.
 
-Manual track configuration can provide metadata such as filename, title, artist, information, and artwork. When manual tracks are configured, the player can use that list instead of discovering the collection through the GitHub API. Filenames must match the stored files exactly, including case and extension.
+Manual track configuration can provide metadata such as filename, title, artist, information, and artwork. When manual tracks are configured, the player uses that list instead of discovering the collection through the GitHub API. Filenames must match the stored files exactly, including case and extension. Note that initialization shuffles the track array after either manual configuration or API discovery, so the order written in `CONFIG.tracks` is not preserved as a guaranteed playback order.
 
 ### 3.3 Track discovery
 
@@ -75,7 +75,7 @@ The interface supports:
 - repeat off, repeat playlist, and repeat one;
 - selecting a playlist track to begin playback.
 
-The Next action selects the next track and starts playback. Previous also selects the previous track and invokes playback. Natural track endings advance through the playlist, subject to repeat mode. Repeat-one restarts the current track.
+The Next action selects the next track and starts playback. Previous also selects the previous track and starts playback. Both behaviours are confirmed by the current regression tests. Natural track endings advance through the playlist, subject to repeat mode. Repeat-one restarts the current track.
 
 Shuffle is designed to visit tracks without immediately repeating them within a cycle; when repeat-playlist is active, a new shuffled cycle can begin after the current one is exhausted. The initial playlist order is shuffled to vary the starting track.
 
@@ -133,7 +133,7 @@ The test suite is run with:
 node --test tests/player.test.cjs
 ```
 
-The original setup notes report 30 automated regression checks. The tests use simulated DOM, audio, and network behaviour; they are not a substitute for real playback tests in desktop browsers and mobile Safari.
+The current `tests/player.test.cjs` contains 32 test declarations. `SETUP.txt` still reports 30, so that count in the setup notes is stale. The tests use simulated DOM, audio, and network behaviour; they are not a substitute for real playback tests in desktop browsers and mobile Safari.
 
 The GitHub Actions workflow is separate from the proposed customer upload experience. It moves root-level MP3 files (including uppercase `.MP3`) into `used-songs/`, avoids overwriting an existing destination file, and can stop on a duplicate. It does not provide a local folder picker, per-track checkbox selection, general-format upload, or a progress UI. Do not run it as part of customer setup without understanding its effects.
 
