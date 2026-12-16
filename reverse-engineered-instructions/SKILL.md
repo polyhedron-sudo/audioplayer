@@ -48,6 +48,9 @@ This package includes the working reference player and supporting material along
 - `setup-and-deployment.md` — customer-facing setup, publishing, updating, and troubleshooting guidance.
 - `SETUP.txt` — original project setup notes.
 - `tests/player.test.cjs` — automated regression tests for the reference player.
+- `music-import-workflow.md` — design, security boundaries, upload-adapter contract, and test scope for the import workflow.
+- `music-import-prototype.html` and `music-import-core.js` — standalone selection/review prototype and reusable validation logic; not connected to the live player or an authenticated uploader.
+- `tests/music-import.test.cjs` — automated tests for the import validation logic.
 
 Treat the source code as the authority for existing behaviour. Treat proposed enhancements in the recreation guide as requirements to implement, not as features that already exist in the reference player. If documentation and source disagree, inspect the source and tests, record the discrepancy, and avoid silently changing established behaviour.
 
@@ -116,8 +119,8 @@ Guide the customer through a clear sequence:
 2. Complete the relevant environment capability preflight. Identify the actual local-file, repository, execution, and network routes available.
 3. Identify the customer's local music files through a user-approved folder or file selection flow. Do not claim that a text prompt alone grants access to the customer's device.
 4. Display the discovered audio files in a reviewable selection interface. Provide select-all and deselect-all controls and individual checkboxes.
-5. Validate file types, duplicate names, individual file sizes, total upload size, and applicable repository/hosting limits before upload. Explain rejected files in plain language.
-6. Upload only the files the customer selected, to the intended music folder in their own repository, using an authorised GitHub integration or another secure, explicitly authenticated method.
+5. Validate file types and duplicate names; obtain per-file and aggregate size limits from the actual upload adapter rather than assuming universal limits. If provider limits or destination collisions cannot be checked, disclose that before upload. Explain rejected files in plain language.
+6. Upload only the files the customer selected, to the intended music folder in their own repository, using an authorised GitHub integration or another secure, explicitly authenticated method that is confirmed to support binary file data. A text-file API is not automatically a binary upload route.
 7. Show upload progress and a clear result for each file, including failures and retry guidance.
 8. Preserve or create the personal music website using the supplied reference implementation as the starting point.
 9. Offer publishing as a deliberate action. Do not publish changes to the live website without the customer's request and confirmation.
@@ -129,7 +132,7 @@ The exact implementation may depend on the LLM, browser, connector, and executio
 
 - Never ask the customer to paste a GitHub personal access token into public website code, HTML, JavaScript, a repository, or a chat transcript.
 - Never embed long-lived credentials in a static website.
-- Use an authorised GitHub connector/OAuth flow or a secure authenticated upload mechanism. If the environment does not provide one, explain the limitation and offer a safe user-controlled alternative rather than pretending an upload occurred.
+- Use an authorised GitHub connector/OAuth flow or a secure authenticated upload mechanism. If the environment does not provide one, explain the limitation and offer a safe user-controlled alternative rather than pretending an upload occurred. See `music-import-workflow.md` for the required separation between browser selection and authenticated upload.
 - Do not upload files the customer has not selected.
 - Do not overwrite existing files silently. Detect name collisions and ask how to resolve them.
 - Do not publish automatically after upload. Publishing to the assumed `main` branch is an available action when the customer requests it; explain that it updates the live website.
